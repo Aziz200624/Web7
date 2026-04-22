@@ -1,0 +1,110 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  ADMIN
+  CLIENT
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  login     String   @unique
+  email     String   @unique
+  avatarUrl String?  @map("avatar_url")
+  password  String
+  bio       String?
+  mime      String?
+  timestamp DateTime @default(now())
+  role      UserRole @default(CLIENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model WaterBody {
+  id               Int           @id @default(autoincrement())
+  cadastralNumber  String?       @map("cadastral_number")
+  locationDesc     String?       @map("location_desc")
+  district         String?
+  name             String
+  longitude        Float?
+  latitude         Float?
+  boundaries       String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  passport         Passport?
+  measurements     Measurement[]
+
+  @@map("water_bodies")
+}
+
+model Passport {
+  id                    Int       @id @default(autoincrement())
+  invertebrates         String?
+  mammals               String?
+  ichthyofauna          String?
+  waterProtectionStrip  String?   @map("water_protection_strip")
+  waterProtectionZone   String?   @map("water_protection_zone")
+  economicDesc          String?   @map("economic_desc")
+  fisheryType           String?   @map("fishery_type")
+  fishProductivity      Float?    @map("fish_productivity")
+  volumeMinM3           Float?    @map("volume_min_m3")
+  avgDepthM             Float?    @map("avg_depth_m")
+  maxDepthM             Float?    @map("max_depth_m")
+  currentDepthM         Float?    @map("current_depth_m")
+  catchmentAreaSqKm     Float?    @map("catchment_area_sq_km")
+  coastlineDevelopment  Float?    @map("coastline_development")
+  coastlineLengthKm     Float?    @map("coastline_length_km")
+  maxWidthKm            Float?    @map("max_width_km")
+  lengthKm              Float?    @map("length_km")
+  altitudeM             Float?    @map("altitude_m")
+  overgrowthAreaHa      Float?    @map("overgrowth_area_ha")
+  areaHa                Float?    @map("area_ha")
+  waterBodyId           Int       @unique @map("water_body_id")
+  waterBody             WaterBody @relation(fields: [waterBodyId], references: [id], onDelete: Cascade)
+
+  @@map("water_body_passports")
+}
+
+model Measurement {
+  id                 Int       @id @default(autoincrement())
+  trophicStatus      String?   @map("trophic_status")
+  zoobenthosGroups   String?   @map("zoobenthos_groups")
+  zoobenthosTaxa     String?   @map("zoobenthos_taxa")
+  zooplanktonGroups  String?   @map("zooplankton_groups")
+  zooplanktonTaxa    String?   @map("zooplankton_taxa")
+  phytoplanktonDev   String?   @map("phytoplankton_dev")
+  overgrowthDegree   String?   @map("overgrowth_degree")
+  biogenicCompounds  String?   @map("biogenic_compounds")
+  dissolvedGases     String?   @map("dissolved_gases")
+  turbidity          String?
+  overgrowthPercent  Float?    @map("overgrowth_percent")
+  potassiumSodium    Float?    @map("potassium_sodium")
+  hydrocarbonates    Float?
+  sulfates           Float?
+  chlorides          Float?
+  magnesium          Float?
+  calcium            Float?
+  hardness           Float?
+  salinity           Float?
+  mineralization     Float?
+  permanganateOxid   Float?    @map("permanganate_oxid")
+  ph                 Float?
+  recordDate         DateTime? @map("record_date")
+  waterBodyId        Int       @map("water_body_id")
+  waterBody          WaterBody @relation(fields: [waterBodyId], references: [id], onDelete: Cascade)
+
+  @@index([waterBodyId])
+  @@map("bioindication_records")
+}
